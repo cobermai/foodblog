@@ -1,5 +1,28 @@
 [
   {
+    "name": "Ernesto caffè. osteria. weinbar",
+    "datum": "2026-11-07",
+    "ort": "Ried im Innkreis",
+    "adresse": "Weberzeile 1/5, 4910 Ried im Innkreis",
+    "kueche": "Italienisch",
+    "preisklasse": "€€",
+    "punkte": {
+      "ambiente": 6.9,
+      "geschmack": 7.7,
+      "service": 7.1,
+      "preisLeistung": 8.0
+    },
+    "gegessen": [
+      "Pizza Weberzeile (Prosciutto-Pizza mit Rucola und Tomaten)",
+      "Spaghetti Carbonara"
+    ],
+    "highlight": "Die Spaghetti Carbonara – klassisch italienisch, mit richtig viel Speck",
+    "rezension": "Das Ernesto ist eine kleine italienische Osteria mitten im Einkaufszentrum Weberzeile in Ried im Innkreis – Caffè, Osteria und Weinbar in einem. Man sitzt direkt an der Bar mit italienischen Fähnchen, hört das Treiben aus dem Einkaufszentrum und hat eher Bistro- als Restaurant-Feeling. Fürs Ambiente gibt es 6,9 Punkte.\n\nGeschmacklich war es dafür mega. Ich hatte die Pizza Weberzeile, im Grunde eine klassische Prosciutto-Pizza mit Rucola und frischen Tomaten – sehr gut. Melanie hatte Spaghetti Carbonara, und die waren genau so, wie sie sein sollen: klassisch italienisch, mit sehr viel Speck und richtig viel Geschmack. Dafür gibt es 7,7 Punkte.\n\nDer Service war in Ordnung, 7,1 Punkte. Die stärkste Kategorie ist die Preis-Leistung mit 8 Punkten.\n\nUnterm Strich: kein Lokal, in das man wegen der Atmosphäre fährt, aber wer in Ried unterwegs ist und gutes, ehrliches italienisches Essen zu einem fairen Preis will, ist im Ernesto genau richtig.",
+    "fotos": [
+      "fotos/ernesto-ried-1.jpg"
+    ]
+  },
+  {
     "name": "Tacos El Papi",
     "datum": "2026-12-02",
     "ort": "Gmunden",
