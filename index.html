@@ -159,6 +159,10 @@
   .pop img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; display: block; }
   .pop .note { font-weight: 700; }
   .pop button { margin-top: 8px; font: inherit; font-size: .85rem; background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 6px 12px; cursor: pointer; width: 100%; }
+  .modus { display: flex; justify-content: center; margin: 0 0 18px; }
+  .modus .ansicht button { font-size: 1rem; padding: 9px 18px; }
+  .rang { position: absolute; top: 10px; left: 10px; background: var(--accent); color: #fff; font-weight: 700; font-size: .95rem; border-radius: 999px; padding: 4px 11px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .rang.gold { background: #c99a2e; }
   .karte-hinweis { color: var(--muted); font-size: .85rem; margin-top: 8px; }
 </style>
 </head>
@@ -169,6 +173,12 @@
 </header>
 
 <main class="wrap">
+  <div class="modus">
+    <div class="ansicht" role="tablist" aria-label="Reihenfolge">
+      <button id="btn-neueste" class="aktiv" type="button">🆕 Neueste</button>
+      <button id="btn-beste" type="button">🏆 Bestenliste</button>
+    </div>
+  </div>
   <div class="controls">
     <div class="ansicht" role="tablist" aria-label="Ansicht">
       <button id="btn-liste" class="aktiv" type="button">📋 Liste</button>
@@ -225,12 +235,13 @@ function balken(r) {
   }).join("");
 }
 
-function karte(r, i) {
+function karte(r, i, rang) {
   const foto = r.fotos?.[0];
   const g = gesamt(r);
   return `<button class="card" data-i="${i}" aria-label="${esc(r.name)} öffnen">
     <div class="photo ${foto ? "" : "empty"}" ${foto ? `style="background-image:url('${esc(foto)}')"` : ""}>
       ${foto ? "" : "🍽️"}
+      ${rang ? `<div class="rang ${rang === 1 ? "gold" : ""}">${rang === 1 ? "🏆 " : ""}#${rang}</div>` : ""}
       <div class="score"><b style="color:${farbe(g)}">${zahl(g)}</b><small>/10</small></div>
     </div>
     <div class="body">
@@ -296,9 +307,13 @@ function gefiltert() {
 
 function zeichne() {
   const liste = gefiltert();
+  const beste = document.getElementById("sortierung").value === "gesamt";
+  document.getElementById("btn-neueste").classList.toggle("aktiv", !beste);
+  document.getElementById("btn-beste").classList.toggle("aktiv", beste);
+  history.replaceState(null, "", beste ? "#bestenliste" : location.pathname + location.search);
   document.getElementById("anzahl").textContent = `${liste.length} ${liste.length === 1 ? "Rezension" : "Rezensionen"}`;
   document.getElementById("liste").innerHTML = liste.length
-    ? liste.map(({ r, i }) => karte(r, i)).join("")
+    ? liste.map(({ r, i }, n) => karte(r, i, beste ? n + 1 : 0)).join("")
     : `<p class="empty-state">Nichts gefunden.</p>`;
   if (ansicht === "karte") zeichneKarte(liste);
 }
@@ -378,6 +393,11 @@ function fuelleAuswahl(id, werte) {
   [...new Set(werte.filter(Boolean))].sort((a, b) => a.localeCompare(b, "de"))
     .forEach(v => sel.insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`));
 }
+
+if (location.hash === "#bestenliste") document.getElementById("sortierung").value = "gesamt";
+const setzeSortierung = wert => { document.getElementById("sortierung").value = wert; zeichne(); };
+document.getElementById("btn-neueste").onclick = () => setzeSortierung("datum");
+document.getElementById("btn-beste").onclick = () => setzeSortierung("gesamt");
 
 fetch("rezensionen.json", { cache: "no-store" })
   .then(r => r.json())
