@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Tacos El Papi",
+    "datum": "2026-12-02",
+    "ort": "Gmunden",
+    "adresse": "Am Graben 15, 4810 Gmunden",
+    "kueche": "Mexikanisch",
+    "preisklasse": "€€",
+    "punkte": {
+      "ambiente": 9.2,
+      "geschmack": 8.2,
+      "service": 6.7,
+      "preisLeistung": 7.0
+    },
+    "gegessen": [
+      "Nachos (Vorspeise)",
+      "Kleine Tacos (Hauptspeise)",
+      "Hausgemachte Getränke"
+    ],
+    "highlight": "Die Nachos und die zwei hausgemachten scharfen Soßen am Tisch",
+    "rezension": "Bei Tacos El Papi ist man für einen Abend nicht mehr in Gmunden, sondern in Mexiko: Kerzenlicht, bunte Decken und Polster auf den Bänken, Pflanzen und Deko in den Regalen, dazu mexikanische Musik und ein mexikanisches Team. Stimmiger geht es kaum, dafür gibt es 9,2 Punkte fürs Ambiente.\n\nGeschmacklich war es außerordentlich, und das Highlight kam gleich zu Beginn: Die Nachos als Vorspeise waren richtig lecker. Am Tisch standen außerdem zwei hausgemachte scharfe Soßen, die zu den besten Kleinigkeiten des Abends gehört haben. Auch die Getränke sind selbst gemacht. Als Hauptspeise gab es kleinere Tacos – nicht schlecht, aber an die Vorspeise kamen sie nicht heran.\n\nDer Service war leider nur mittelmäßig: Die Bedienung wirkte nicht besonders motiviert, und eine Bestellung wurde falsch aufgenommen. Preis-Leistung ist solide. Unterm Strich: ein Lokal, in das man wegen der Atmosphäre, der Soßen und der Nachos geht.",
+    "fotos": [
+      "fotos/tacos-el-papi-1.jpg"
+    ]
+  }
+]

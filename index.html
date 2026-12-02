@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foodblog</title>
+<meta name="description" content="Unsere Restaurant-Rezensionen mit Bewertungen.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf6ef;
+    --card: #ffffff;
+    --ink: #2b2420;
+    --muted: #7a6e66;
+    --line: #ebe3d7;
+    --accent: #c2502b;
+    --accent-soft: #f6e3da;
+    --good: #3f8a5a;
+    --ok: #c99a2e;
+    --meh: #c2502b;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    padding: 48px 20px 24px;
+    text-align: center;
+  }
+  header h1 {
+    font-family: Fraunces, Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(2.2rem, 7vw, 3.4rem);
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+  header p { margin: 8px 0 0; color: var(--muted); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px 64px; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin: 8px 0 24px;
+  }
+  .controls input, .controls select {
+    font: inherit; font-size: 0.95rem;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+  }
+  .controls input { flex: 1 1 220px; }
+  .controls select { flex: 0 1 auto; }
+  .count { color: var(--muted); font-size: 0.9rem; margin: -12px 0 16px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(60,40,20,.06), 0 8px 24px rgba(60,40,20,.06);
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease;
+    display: flex; flex-direction: column;
+    border: none; padding: 0; text-align: left; font: inherit; color: inherit;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(60,40,20,.08), 0 14px 32px rgba(60,40,20,.1); }
+  .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .photo {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--accent-soft) center/cover no-repeat;
+  }
+  .photo.empty { display: grid; place-items: center; font-size: 3rem; }
+  .score {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--card);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    display: flex; align-items: baseline; gap: 2px;
+  }
+  .score b { font-size: 1.15rem; }
+  .score small { color: var(--muted); font-size: .75rem; }
+  .body { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .body h2 {
+    font-family: Fraunces, Georgia, serif;
+    font-weight: 700; font-size: 1.35rem; margin: 0; line-height: 1.2;
+  }
+  .meta { color: var(--muted); font-size: .88rem; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    background: var(--accent-soft); color: var(--accent);
+    font-size: .78rem; font-weight: 600;
+    padding: 3px 10px; border-radius: 999px;
+  }
+  .bars { display: grid; gap: 6px; margin-top: 4px; }
+  .bar { display: grid; grid-template-columns: 104px 1fr 30px; align-items: center; gap: 8px; font-size: .82rem; }
+  .bar span:first-child { color: var(--muted); }
+  .track { height: 7px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 99px; }
+  .bar span:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .highlight { font-size: .9rem; margin: 2px 0 0; }
+  .highlight::before { content: "⭐ "; }
+
+  /* Detailansicht */
+  dialog {
+    border: none; padding: 0;
+    border-radius: var(--radius);
+    width: min(760px, calc(100% - 24px));
+    max-height: calc(100% - 24px);
+    background: var(--card); color: var(--ink);
+    box-shadow: 0 24px 64px rgba(0,0,0,.25);
+  }
+  dialog::backdrop { background: rgba(30,20,15,.55); }
+  .d-photos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #000; }
+  .d-photos img { width: 100%; flex: 0 0 100%; max-height: 62vh; object-fit: contain; scroll-snap-align: center; }
+  .d-body { padding: 22px 24px 28px; }
+  .d-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .d-head h2 { font-family: Fraunces, Georgia, serif; font-size: 1.9rem; margin: 0; line-height: 1.15; }
+  .big-score { text-align: center; flex-shrink: 0; }
+  .big-score b { display: block; font-family: Fraunces, Georgia, serif; font-size: 2.2rem; line-height: 1; }
+  .big-score small { color: var(--muted); font-size: .78rem; }
+  .d-body h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 22px 0 8px; }
+  .d-body p { margin: 0 0 12px; }
+  .d-body ul { margin: 0; padding-left: 20px; }
+  .d-body a { color: var(--accent); }
+  .close {
+    position: sticky; top: 10px; float: right; margin: 10px 10px -46px 0; z-index: 2;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: none; background: rgba(255,255,255,.92); font-size: 1.2rem; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  }
+  .empty-state { text-align: center; color: var(--muted); padding: 48px 0; }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 0 16px 32px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titel">Foodblog</h1>
+  <p>Unsere Restaurant-Rezensionen – ehrlich bewertet.</p>
+</header>
+
+<main class="wrap">
+  <div class="controls">
+    <input id="suche" type="search" placeholder="Suchen: Restaurant, Ort, Gericht …" aria-label="Suchen">
+    <select id="kueche" aria-label="Küche"><option value="">Alle Küchen</option></select>
+    <select id="ort" aria-label="Ort"><option value="">Alle Orte</option></select>
+    <select id="sortierung" aria-label="Sortierung">
+      <option value="datum">Neueste zuerst</option>
+      <option value="gesamt">Beste Bewertung</option>
+      <option value="name">Name A–Z</option>
+    </select>
+  </div>
+  <p class="count" id="anzahl"></p>
+  <div class="grid" id="liste"></div>
+</main>
+
+<dialog id="detail" aria-label="Rezension"></dialog>
+
+<footer>Bewertet in vier Kategorien (je 0–10). Die Gesamtnote ist der Durchschnitt.</footer>
+
+<script>
+const KATEGORIEN = [
+  ["ambiente", "Ambiente"],
+  ["geschmack", "Geschmack"],
+  ["service", "Service"],
+  ["preisLeistung", "Preis-Leistung"]
+];
+
+let alle = [];
+
+const gesamt = r => {
+  const w = KATEGORIEN.map(([k]) => Number(r.punkte?.[k])).filter(n => !isNaN(n));
+  return w.length ? w.reduce((a, b) => a + b, 0) / w.length : 0;
+};
+const zahl = n => n.toLocaleString("de-AT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const farbe = n => n >= 8 ? "var(--good)" : n >= 6.5 ? "var(--ok)" : "var(--meh)";
+const datum = d => d ? new Date(d + "T12:00:00").toLocaleDateString("de-AT", { day: "numeric", month: "long", year: "numeric" }) : "";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function balken(r) {
+  return KATEGORIEN.map(([k, label]) => {
+    const v = Number(r.punkte?.[k] ?? 0);
+    return `<div class="bar"><span>${label}</span>
+      <div class="track"><div class="fill" style="width:${v * 10}%;background:${farbe(v)}"></div></div>
+      <span>${zahl(v)}</span></div>`;
+  }).join("");
+}
+
+function karte(r, i) {
+  const foto = r.fotos?.[0];
+  const g = gesamt(r);
+  return `<button class="card" data-i="${i}" aria-label="${esc(r.name)} öffnen">
+    <div class="photo ${foto ? "" : "empty"}" ${foto ? `style="background-image:url('${esc(foto)}')"` : ""}>
+      ${foto ? "" : "🍽️"}
+      <div class="score"><b style="color:${farbe(g)}">${zahl(g)}</b><small>/10</small></div>
+    </div>
+    <div class="body">
+      <h2>${esc(r.name)}</h2>
+      <div class="meta"><span>📍 ${esc(r.ort)}</span><span>${esc(datum(r.datum))}</span></div>
+      <div class="tags">
+        ${r.kueche ? `<span class="tag">${esc(r.kueche)}</span>` : ""}
+        ${r.preisklasse ? `<span class="tag">${esc(r.preisklasse)}</span>` : ""}
+      </div>
+      <div class="bars">${balken(r)}</div>
+      ${r.highlight ? `<p class="highlight">${esc(r.highlight)}</p>` : ""}
+    </div>
+  </button>`;
+}
+
+function zeigeDetail(r) {
+  const g = gesamt(r);
+  const maps = r.adresse ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name + ", " + r.adresse)}` : "";
+  const d = document.getElementById("detail");
+  d.innerHTML = `
+    <button class="close" aria-label="Schließen">✕</button>
+    ${r.fotos?.length ? `<div class="d-photos">${r.fotos.map(f => `<img src="${esc(f)}" alt="Foto ${esc(r.name)}" loading="lazy">`).join("")}</div>` : ""}
+    <div class="d-body">
+      <div class="d-head">
+        <div>
+          <h2>${esc(r.name)}</h2>
+          <div class="meta" style="margin-top:6px">
+            <span>📍 ${esc(r.ort)}</span><span>${esc(datum(r.datum))}</span>
+            ${r.kueche ? `<span>${esc(r.kueche)}</span>` : ""}${r.preisklasse ? `<span>${esc(r.preisklasse)}</span>` : ""}
+          </div>
+        </div>
+        <div class="big-score"><b style="color:${farbe(g)}">${zahl(g)}</b><small>von 10</small></div>
+      </div>
+      <h3>Bewertung</h3>
+      <div class="bars">${balken(r)}</div>
+      <h3>Rezension</h3>
+      ${String(r.rezension || "").split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("")}
+      ${r.gegessen?.length ? `<h3>Gegessen</h3><ul>${r.gegessen.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${r.adresse ? `<h3>Adresse</h3><p><a href="${maps}" target="_blank" rel="noopener">${esc(r.adresse)}</a></p>` : ""}
+    </div>`;
+  d.querySelector(".close").onclick = () => d.close();
+  d.showModal();
+  d.scrollTop = 0;
+}
+
+function zeichne() {
+  const q = document.getElementById("suche").value.trim().toLowerCase();
+  const k = document.getElementById("kueche").value;
+  const o = document.getElementById("ort").value;
+  const s = document.getElementById("sortierung").value;
+  let liste = alle.map((r, i) => ({ r, i })).filter(({ r }) =>
+    (!k || r.kueche === k) && (!o || r.ort === o) &&
+    (!q || [r.name, r.ort, r.kueche, r.rezension, r.highlight, ...(r.gegessen || [])].join(" ").toLowerCase().includes(q))
+  );
+  liste.sort((a, b) =>
+    s === "gesamt" ? gesamt(b.r) - gesamt(a.r) :
+    s === "name" ? a.r.name.localeCompare(b.r.name, "de") :
+    String(b.r.datum).localeCompare(String(a.r.datum))
+  );
+  document.getElementById("anzahl").textContent = `${liste.length} ${liste.length === 1 ? "Rezension" : "Rezensionen"}`;
+  document.getElementById("liste").innerHTML = liste.length
+    ? liste.map(({ r, i }) => karte(r, i)).join("")
+    : `<p class="empty-state">Nichts gefunden.</p>`;
+}
+
+function fuelleAuswahl(id, werte) {
+  const sel = document.getElementById(id);
+  [...new Set(werte.filter(Boolean))].sort((a, b) => a.localeCompare(b, "de"))
+    .forEach(v => sel.insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`));
+}
+
+fetch("rezensionen.json", { cache: "no-store" })
+  .then(r => r.json())
+  .then(daten => {
+    alle = daten;
+    fuelleAuswahl("kueche", alle.map(r => r.kueche));
+    fuelleAuswahl("ort", alle.map(r => r.ort));
+    zeichne();
+  })
+  .catch(() => {
+    document.getElementById("liste").innerHTML = `<p class="empty-state">Die Rezensionen konnten nicht geladen werden.</p>`;
+  });
+
+["suche", "kueche", "ort", "sortierung"].forEach(id =>
+  document.getElementById(id).addEventListener("input", zeichne));
+document.getElementById("liste").addEventListener("click", e => {
+  const c = e.target.closest(".card");
+  if (c) zeigeDetail(alle[c.dataset.i]);
+});
+document.getElementById("detail").addEventListener("click", e => {
+  if (e.target.id === "detail") e.target.close();
+});
+</script>
+</body>
+</html>
