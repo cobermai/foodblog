@@ -1,5 +1,29 @@
 [
   {
+    "name": "Azuma",
+    "datum": "",
+    "ort": "Linz",
+    "adresse": "Untere Donaulände 16a, 4020 Linz",
+    "kueche": "Asiatisch, Fusion",
+    "preisklasse": "€€€",
+    "punkte": {
+      "ambiente": 7.4,
+      "geschmack": 8.1,
+      "service": 8.2,
+      "preisLeistung": 7.1
+    },
+    "gegessen": [
+      "Kürbissuppe mit Chilifäden",
+      "Tofu in Brühe als kleine Vorspeise",
+      "Kräuterseitlinge"
+    ],
+    "highlight": "Die Kräuterseitlinge – extrem gut",
+    "rezension": "Das Azuma an der Unteren Donaulände in Linz ist ein Asiate mit Fusion-Küche: Osten trifft Westen. Das Ambiente ist eher normal, ordentlich, aber nichts Besonderes – 7,4 Punkte.\n\nGeschmacklich war es sehr gut. Absolutes Highlight waren die Kräuterseitlinge, die waren extrem gut. Dazu hatten wir unter anderem eine Kürbissuppe mit Chilifäden und ein kleines Schälchen Tofu in Brühe. Cool finden wir das Konzept, dass die Beilagen bei den Gerichten schon dabei sind und man nicht alles extra bestellen muss. Für den Geschmack gibt es 8,1 Punkte.\n\nDer Service war richtig nett und mit 8,2 Punkten die beste Einzelwertung.\n\nGünstig ist das Azuma nicht, eher auf der teuren Seite – Preis-Leistung bekommt deshalb 7,1 Punkte. Unterm Strich: gute, kreative asiatische Küche mit sehr freundlichem Team, und wer hingeht, sollte die Kräuterseitlinge bestellen.",
+    "fotos": [
+      "fotos/azuma-linz-1.jpg"
+    ]
+  },
+  {
     "name": "Ernesto caffè. osteria. weinbar",
     "datum": "2026-11-07",
     "ort": "Ried im Innkreis",
