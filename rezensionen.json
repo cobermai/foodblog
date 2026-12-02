@@ -23,5 +23,31 @@
       "fotos/tacos-el-papi-1.jpg"
     ],
     "bezahlt": "43 € für 2 Personen (ca. 21,50 € pro Person)"
+  },
+  {
+    "name": "Waui Maui Café",
+    "datum": "2025-10-10",
+    "ort": "Regau",
+    "adresse": "Fischergasse 1, 4844 Regau",
+    "kueche": "Frühstück & Brunch",
+    "preisklasse": "€€",
+    "punkte": {
+      "ambiente": 7.6,
+      "geschmack": 7.9,
+      "service": 9.1,
+      "preisLeistung": 7.7
+    },
+    "gegessen": [
+      "Frühstücksplatte mit Smoothie-Bowl, Rührei, Aufstrichen, Gemüse und Brot",
+      "Focaccia mit Tomate, Mozzarella und Pesto",
+      "Bagel mit Bacon",
+      "Karottenkuchen",
+      "Kaffee"
+    ],
+    "highlight": "Der richtig gute Kaffee aus der Top-Kaffeemaschine – und dass man bei allem merkt, dass es selbst gemacht ist",
+    "rezension": "Vorweg: Das Waui Maui Café ist ein reines Frühstücks- und Brunch-Café – wer hier zu Mittag oder am Abend essen will, ist falsch. Wer aber einen gemütlichen Vormittag sucht, ist in der Fischergasse in Regau genau richtig.\n\nDas Café ist richtig klein und wirkt dadurch umso authentischer: Vieles ist selbst gemacht, von der Deko bis zu den bunten Polstern auf der Bank. Kein durchgestyltes Konzept, sondern ein Lokal mit Charakter. Dafür gibt es 7,6 Punkte fürs Ambiente.\n\nBeim Essen merkt man sofort, dass hier alles selbst hergestellt wird – von den Aufstrichen bis zum Kuchen. Ein besonderes Lob verdient der Kaffee: Hier steht eine Top-Kaffeemaschine, und das schmeckt man. Geschmacklich insgesamt 7,9 Punkte.\n\nDer große Pluspunkt ist der Service: ausgesprochen nett und herzlich, man fühlt sich sofort willkommen. Dafür gibt es mit 9,1 Punkten die beste Einzelwertung.\n\nPreis-Leistung passt mit 7,7 Punkten. Unterm Strich: ein kleines, liebevolles Brunch-Café mit sehr gutem Kaffee und einem Team, wegen dem man gerne wiederkommt.",
+    "fotos": [
+      "fotos/waui-maui-cafe-1.jpg"
+    ]
   }
 ]
