@@ -103,5 +103,29 @@
       "fotos/weisses-roessl-1.jpg",
       "fotos/weisses-roessl-2.jpg"
     ]
+  },
+  {
+    "name": "Freigold",
+    "datum": "2026-04-18",
+    "ort": "Freistadt",
+    "adresse": "Am Stieranger 4, 4240 Freistadt",
+    "kueche": "Gehobene Küche",
+    "preisklasse": "€€€",
+    "punkte": {
+      "ambiente": 8.6,
+      "geschmack": 8.3,
+      "service": 9.2,
+      "preisLeistung": 7.7
+    },
+    "gegessen": [
+      "Mehrere Hauptspeisen im kleinen Format zum Teilen",
+      "Törtchen mit Beeren und Schokolade als Dessert",
+      "Mini-Mohnflesserl beim Frühstück"
+    ],
+    "highlight": "Das Sharing-Prinzip beim Abendessen – und die kleinen Mohnflesserl beim Frühstück",
+    "rezension": "Das Freigold in Freistadt ist ein Wellnesshotel mit mehreren Saunen und Infinity Pool – und mit einer richtigen Top-Küche. Ein echt super Lokal.\n\nDas Ambiente ist modern und sehr schön, dafür aber auch preislich gehoben. Für das, was man bekommt, ist das aber in Ordnung: 8,6 Punkte fürs Ambiente.\n\nBeim Abendessen gibt es ein Sharing-Prinzip: mehrere Hauptspeisen im kleinen Format, die man sich teilt. So kann man sich durch verschiedene Gerichte probieren, und das Essen war durchwegs sehr gut – 8,3 Punkte für den Geschmack.\n\nDer Service war mit 9,2 Punkten hervorragend und die beste Einzelwertung. Preis-Leistung bekommt 7,7 Punkte.\n\nIn Erinnerung geblieben sind uns außerdem die guten Mini-Mohnflesserl beim Frühstück am nächsten Morgen – die fließen aber nicht in die Bewertung ein, die sich aufs Abendessen bezieht.",
+    "fotos": [
+      "fotos/freigold-1.jpg"
+    ]
   }
 ]
