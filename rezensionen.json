@@ -50,5 +50,33 @@
       "fotos/waui-maui-cafe-1.jpg",
       "fotos/waui-maui-cafe-2.jpg"
     ]
+  },
+  {
+    "name": "Zum Goldenen Hirschen",
+    "datum": "",
+    "ort": "Gmunden",
+    "adresse": "Linzer Straße 4, 4810 Gmunden",
+    "kueche": "Österreichisch, gehoben",
+    "preisklasse": "€€€",
+    "punkte": {
+      "ambiente": 7.2,
+      "geschmack": 9.5,
+      "service": 9.2,
+      "preisLeistung": 8.4
+    },
+    "gegessen": [
+      "Chef's-Menü mit 5 Gängen (Donnerstag)",
+      "Vorspeise mit Gurkensorbet",
+      "Gerichte mit Saibling, Kalbsfilet und Jakobsmuscheln",
+      "Alpin Sushi als Extra"
+    ],
+    "bezahlt": "Chef's-Menü 69 € pro Person, dazu Alpin Sushi und Getränke",
+    "highlight": "Das 5-gängige Chef's-Menü – geschmacklich das Beste bisher",
+    "rezension": "Der Goldene Hirsch in Gmunden ist ein gehobenes Haus, und das schmeckt man. Wir waren an einem Donnerstag dort, wenn es das Chef's-Menü gibt: fünf Gänge um 69 € pro Person. Zusätzlich haben wir uns noch das Alpin Sushi gegönnt, das ebenfalls sehr lecker war – wir haben es uns also richtig gut gehen lassen.\n\nGeschmacklich war das Menü das Beste, das wir bisher hatten. Auffällig war, wie oft Saibling auf dem Teller gelandet ist, und dass hochwertige Zutaten wie Kalbsfilet, Saibling oder Jakobsmuscheln nicht in Mini-Portionen, sondern in ordentlichen Mengen serviert wurden. Mein persönliches Highlight war die Vorspeise mit Gurkensorbet – eine richtig gelungene Geschmackskombination.\n\nDer Service war außergewöhnlich gut. Einziger Abzug: Wir sind im Gastgarten gesessen, und der war nicht so schön wie der Rest des Abends. Günstig ist es natürlich nicht, aber für diese Qualität und diese Portionen stimmt die Preis-Leistung.",
+    "fotos": [
+      "fotos/goldener-hirsch-1.jpg",
+      "fotos/goldener-hirsch-2.jpg",
+      "fotos/goldener-hirsch-3.jpg"
+    ]
   }
 ]
