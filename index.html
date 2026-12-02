@@ -269,6 +269,7 @@ function zeigeDetail(r) {
       <h3>Rezension</h3>
       ${String(r.rezension || "").split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("")}
       ${r.gegessen?.length ? `<h3>Gegessen</h3><ul>${r.gegessen.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${r.bezahlt ? `<h3>Bezahlt</h3><p>${esc(r.bezahlt)}</p>` : ""}
       ${r.adresse ? `<h3>Adresse</h3><p><a href="${maps}" target="_blank" rel="noopener">${esc(r.adresse)}</a></p>` : ""}
     </div>`;
   d.querySelector(".close").onclick = () => d.close();

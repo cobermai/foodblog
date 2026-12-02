@@ -22,6 +22,7 @@ Unsere Restaurant-Rezensionen, veröffentlicht mit GitHub Pages.
       "preisLeistung": 7.0
     },
     "gegessen": ["Vorspeise", "Hauptspeise"],
+    "bezahlt": "60 € für 2 Personen",
     "highlight": "Ein Satz, was am besten war",
     "rezension": "Der Text der Rezension. Eine Leerzeile wird mit \n\n geschrieben.",
     "fotos": ["fotos/dateiname.jpg"]
