@@ -174,5 +174,28 @@
     "fotos": [
       "fotos/freigold-1.jpg"
     ]
+  },
+  {
+    "name": "Tapaletta",
+    "datum": "2024-08-10",
+    "ort": "Altmünster",
+    "adresse": "Hauptstraße 1, 4813 Altmünster",
+    "kueche": "Spanisch, Tapas",
+    "preisklasse": "€€€",
+    "punkte": {
+      "ambiente": 9.3,
+      "geschmack": 7.3,
+      "service": 7.0,
+      "preisLeistung": 6.8
+    },
+    "gegessen": [
+      "Große Tapaletta-Platte für 2 Personen (u. a. Gazpacho, Chili con Carne, Pimientos, Tomate-Mozzarella, Avocado mit Thunfisch, Aufschnitt, Guacamole und Dips)"
+    ],
+    "highlight": "Der Blick von der Terrasse auf Traunstein und Traunsee",
+    "rezension": "Das Tapaletta liegt in Altmünster oberhalb des Solarbads, und wer hier hinkommt, kommt vor allem wegen der Aussicht. Von der Terrasse sieht man bei gutem Wetter perfekt auf den Traunstein und über den ganzen Traunsee – ziemlich ideal für einen Sommerabend. Wichtig: rund eine Woche vorher reservieren, damit man auch wirklich einen der guten Plätze bekommt. Fürs Ambiente gibt es 9,3 Punkte.\n\nBestellt werden Tapas. Wir haben uns die große Tapaletta-Platte für zwei Personen genommen, und die sieht mit den vielen kleinen Schälchen richtig schön aus. Geschmacklich war sie ganz okay, aber nicht alles hat überzeugt – manches, wie das Chili con Carne, war eher unspektakulär. Dafür gibt es 7,3 Punkte.\n\nDer Service war normal, weder positiv noch negativ auffällig: 7,0 Punkte.\n\nBeim Preis bewegt sich das Tapaletta im eher hohen Bereich, und das Essen kann da nicht ganz mithalten. Preis-Leistung bekommt deshalb 6,8 Punkte. Unterm Strich: ein Platz, an den man wegen des Blicks fährt – mit Reservierung und bei Schönwetter unschlagbar, kulinarisch aber eher Durchschnitt.",
+    "fotos": [
+      "fotos/tapaletta-1.jpg",
+      "fotos/tapaletta-2.jpg"
+    ]
   }
 ]
