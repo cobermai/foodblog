@@ -78,5 +78,30 @@
       "fotos/goldener-hirsch-2.jpg",
       "fotos/goldener-hirsch-3.jpg"
     ]
+  },
+  {
+    "name": "Seerestaurant im Weissen Rössl",
+    "datum": "2026-10-10",
+    "ort": "St. Wolfgang",
+    "adresse": "Markt 74, 5360 St. Wolfgang im Salzkammergut",
+    "kueche": "Österreichisch",
+    "preisklasse": "€€€",
+    "punkte": {
+      "ambiente": 6.9,
+      "geschmack": 7.6,
+      "service": 9.2,
+      "preisLeistung": 7.2
+    },
+    "gegessen": [
+      "Gebratene Forelle mit Petersilerdäpfeln und Salat",
+      "Frittiertes Huhn mit Kartoffelsalat",
+      "Frühstücksbuffet am nächsten Morgen"
+    ],
+    "highlight": "Das außergewöhnlich kompetente Service-Team – und das Frühstück mit frisch gepresstem Orangensaft und Omelett auf Wunsch",
+    "rezension": "Wir haben eine Nacht im Hotel Weißes Rössl am Wolfgangsee verbracht. Das Haus selbst ist schon etwas älter, hat aber mit dem Swimmingpool und dem Whirlpool direkt am See zwei echte Highlights. Im Hotel gibt es mehrere Restaurants, darunter mit Poll's Kaiserterrasse eine Sterne- bzw. Haubenküche. Bei Halbpension isst man aber im normalen Seerestaurant – und um dieses Abendessen geht es in der Bewertung.\n\nDas Seerestaurant ist klassisch eingerichtet: weiße Tischdecken, viel Holz, eher Hotelrestaurant als gemütliches Wirtshaus. Fürs Ambiente gibt es 6,9 Punkte.\n\nGeschmacklich war das Abendessen super: Ich hatte eine gebratene Forelle mit Petersilerdäpfeln, Melanie ein Huhn, das wirklich sehr gut frittiert war. Dafür 7,6 Punkte.\n\nDas Herausragende war der Service: Das Team war außergewöhnlich kompetent – 9,2 Punkte und klar die beste Einzelwertung.\n\nPreis-Leistung liegt bei 7,2 Punkten. Nicht in die Bewertung eingerechnet, aber unbedingt erwähnenswert: Das Frühstück am nächsten Morgen war ziemlich außergewöhnlich. Es gibt frisch gepressten Orangensaft, man kann sich ein Omelett zubereiten lassen, und alles war sehr hochwertig – da hat einfach alles perfekt gepasst.",
+    "fotos": [
+      "fotos/weisses-roessl-1.jpg",
+      "fotos/weisses-roessl-2.jpg"
+    ]
   }
 ]
