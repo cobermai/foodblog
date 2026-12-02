@@ -6,6 +6,7 @@
 <title>Foodblog</title>
 <meta name="description" content="Unsere Restaurant-Rezensionen mit Bewertungen.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -147,6 +148,18 @@
   }
   .empty-state { text-align: center; color: var(--muted); padding: 48px 0; }
   footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 0 16px 32px; }
+
+  .ansicht { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .ansicht button { font: inherit; font-size: .95rem; border: none; background: none; padding: 7px 14px; border-radius: 999px; cursor: pointer; color: var(--muted); }
+  .ansicht button.aktiv { background: var(--accent); color: #fff; font-weight: 600; }
+  #karte { height: 70vh; min-height: 420px; border-radius: var(--radius); overflow: hidden; box-shadow: 0 1px 2px rgba(60,40,20,.06), 0 8px 24px rgba(60,40,20,.06); display: none; z-index: 0; }
+  .pin { width: 44px; height: 44px; border-radius: 50%; color: #fff; font-weight: 700; font-size: .9rem; display: grid; place-items: center; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); font-family: Inter, sans-serif; }
+  .leaflet-popup-content { margin: 12px 14px; font-family: Inter, sans-serif; }
+  .pop b { font-family: Fraunces, Georgia, serif; font-size: 1.05rem; }
+  .pop img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; display: block; }
+  .pop .note { font-weight: 700; }
+  .pop button { margin-top: 8px; font: inherit; font-size: .85rem; background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 6px 12px; cursor: pointer; width: 100%; }
+  .karte-hinweis { color: var(--muted); font-size: .85rem; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -157,6 +170,10 @@
 
 <main class="wrap">
   <div class="controls">
+    <div class="ansicht" role="tablist" aria-label="Ansicht">
+      <button id="btn-liste" class="aktiv" type="button">📋 Liste</button>
+      <button id="btn-karte" type="button">🗺️ Karte</button>
+    </div>
     <input id="suche" type="search" placeholder="Suchen: Restaurant, Ort, Gericht …" aria-label="Suchen">
     <select id="kueche" aria-label="Küche"><option value="">Alle Küchen</option></select>
     <select id="ort" aria-label="Ort"><option value="">Alle Orte</option></select>
@@ -168,12 +185,15 @@
   </div>
   <p class="count" id="anzahl"></p>
   <div class="grid" id="liste"></div>
+  <div id="karte" aria-label="Karte aller Restaurants"></div>
+  <p class="karte-hinweis" id="karte-hinweis" hidden></p>
 </main>
 
 <dialog id="detail" aria-label="Rezension"></dialog>
 
 <footer>Bewertet in vier Kategorien (je 0–10). Die Gesamtnote ist der Durchschnitt.</footer>
 
+<script src="lib/leaflet/leaflet.js"></script>
 <script>
 const KATEGORIEN = [
   ["ambiente", "Ambiente"],
@@ -183,6 +203,9 @@ const KATEGORIEN = [
 ];
 
 let alle = [];
+let ansicht = "liste";
+let kartenObjekt = null, markerLayer = null;
+const farbeHex = n => n >= 8 ? "#3f8a5a" : n >= 6.5 ? "#c99a2e" : "#c2502b";
 
 const gesamt = r => {
   const w = KATEGORIEN.map(([k]) => Number(r.punkte?.[k])).filter(n => !isNaN(n));
@@ -253,7 +276,7 @@ function zeigeDetail(r) {
   d.scrollTop = 0;
 }
 
-function zeichne() {
+function gefiltert() {
   const q = document.getElementById("suche").value.trim().toLowerCase();
   const k = document.getElementById("kueche").value;
   const o = document.getElementById("ort").value;
@@ -267,11 +290,87 @@ function zeichne() {
     s === "name" ? a.r.name.localeCompare(b.r.name, "de") :
     String(b.r.datum).localeCompare(String(a.r.datum))
   );
+  return liste;
+}
+
+function zeichne() {
+  const liste = gefiltert();
   document.getElementById("anzahl").textContent = `${liste.length} ${liste.length === 1 ? "Rezension" : "Rezensionen"}`;
   document.getElementById("liste").innerHTML = liste.length
     ? liste.map(({ r, i }) => karte(r, i)).join("")
     : `<p class="empty-state">Nichts gefunden.</p>`;
+  if (ansicht === "karte") zeichneKarte(liste);
 }
+
+// ---------- Karte ----------
+async function koordinaten(r) {
+  if (r.lat != null && r.lng != null) return [Number(r.lat), Number(r.lng)];
+  const anfrage = r.adresse || r.ort;
+  if (!anfrage) return null;
+  const key = "geo:" + anfrage;
+  try { const c = JSON.parse(localStorage.getItem(key)); if (c) return c; } catch (e) {}
+  try {
+    const res = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=at,de,it&q=" + encodeURIComponent(anfrage));
+    const d = await res.json();
+    if (!d.length) return null;
+    const c = [Number(d[0].lat), Number(d[0].lon)];
+    try { localStorage.setItem(key, JSON.stringify(c)); } catch (e) {}
+    return c;
+  } catch (e) { return null; }
+}
+
+function initKarte() {
+  kartenObjekt = L.map("karte", { scrollWheelZoom: true }).setView([47.9, 13.8], 9);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(kartenObjekt);
+  markerLayer = L.featureGroup().addTo(kartenObjekt);
+}
+
+async function zeichneKarte(liste) {
+  if (!kartenObjekt) initKarte();
+  setTimeout(() => kartenObjekt.invalidateSize(), 50);
+  markerLayer.clearLayers();
+  const fehlend = [];
+  for (const { r, i } of liste) {
+    const c = await koordinaten(r);
+    if (!c) { fehlend.push(r.name); continue; }
+    const g = gesamt(r);
+    const icon = L.divIcon({
+      className: "",
+      html: `<div class="pin" style="background:${farbeHex(g)}">${zahl(g)}</div>`,
+      iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -22]
+    });
+    const pop = document.createElement("div");
+    pop.className = "pop";
+    pop.innerHTML = `${r.fotos?.[0] ? `<img src="${esc(r.fotos[0])}" alt="">` : ""}
+      <b>${esc(r.name)}</b><br>
+      <span class="note" style="color:${farbeHex(g)}">${zahl(g)} / 10</span> · ${esc(r.kueche || "")}<br>
+      <small>${esc(r.ort)} · ${esc(datum(r.datum))}</small>
+      <button type="button">Rezension lesen</button>`;
+    pop.querySelector("button").onclick = () => zeigeDetail(alle[i]);
+    L.marker(c, { icon, title: r.name }).bindPopup(pop, { maxWidth: 220 }).addTo(markerLayer);
+  }
+  const n = markerLayer.getLayers().length;
+  if (n === 1) kartenObjekt.setView(markerLayer.getLayers()[0].getLatLng(), 15);
+  else if (n > 1) kartenObjekt.fitBounds(markerLayer.getBounds(), { padding: [40, 40], maxZoom: 15 });
+  const h = document.getElementById("karte-hinweis");
+  h.hidden = !fehlend.length;
+  h.textContent = fehlend.length ? `Ohne Standort: ${fehlend.join(", ")}` : "";
+}
+
+function setzeAnsicht(a) {
+  ansicht = a;
+  document.getElementById("btn-liste").classList.toggle("aktiv", a === "liste");
+  document.getElementById("btn-karte").classList.toggle("aktiv", a === "karte");
+  document.getElementById("liste").style.display = a === "liste" ? "" : "none";
+  document.getElementById("karte").style.display = a === "karte" ? "block" : "none";
+  if (a === "liste") document.getElementById("karte-hinweis").hidden = true;
+  zeichne();
+}
+document.getElementById("btn-liste").onclick = () => setzeAnsicht("liste");
+document.getElementById("btn-karte").onclick = () => setzeAnsicht("karte");
 
 function fuelleAuswahl(id, werte) {
   const sel = document.getElementById(id);

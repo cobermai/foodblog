@@ -33,4 +33,6 @@ Unsere Restaurant-Rezensionen, veröffentlicht mit GitHub Pages.
 
 **Fotos:** Im Ordner `fotos` auf „Add file → Upload files“ klicken und das Bild hochladen. Dann den Dateinamen bei `fotos` eintragen.
 
+**Karte:** Die Seite sucht den Standort automatisch über die Adresse. Falls ein Lokal falsch oder gar nicht auf der Karte erscheint, kannst du die Koordinaten selbst eintragen (in Google Maps rechts auf den Ort klicken, dann werden sie angezeigt): `"lat": 47.9186, "lng": 13.7985`
+
 **Bewertung:** Vier Kategorien (Ambiente, Geschmack, Service, Preis-Leistung) von 0 bis 10. Die Gesamtnote rechnet die Seite automatisch als Durchschnitt.
