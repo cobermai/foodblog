@@ -112,6 +112,8 @@
   .bars { display: grid; gap: 6px; margin-top: 4px; }
   .bar { display: grid; grid-template-columns: 104px 1fr 30px; align-items: center; gap: 8px; font-size: .82rem; }
   .bar span:first-child { color: var(--muted); }
+  .bar.gewaehlt span:first-child, .bar.gewaehlt span:last-child { color: var(--ink); font-weight: 700; }
+  .score small.krit { margin-left: 4px; }
   .track { height: 7px; background: var(--line); border-radius: 99px; overflow: hidden; }
   .fill { height: 100%; border-radius: 99px; }
   .bar span:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -205,10 +207,12 @@
     <input id="suche" type="search" placeholder="Suchen: Restaurant, Ort, Gericht …" aria-label="Suchen">
     <select id="kueche" aria-label="Küche"><option value="">Alle Küchen</option></select>
     <select id="ort" aria-label="Ort"><option value="">Alle Orte</option></select>
-    <select id="sortierung" aria-label="Sortierung">
-      <option value="datum">Neueste zuerst</option>
-      <option value="gesamt">Beste Bewertung</option>
-      <option value="name">Name A–Z</option>
+    <select id="kriterium" aria-label="Bewertung nach">
+      <option value="gesamt">⭐ Gesamtbewertung</option>
+      <option value="ambiente">Ambiente</option>
+      <option value="geschmack">Geschmack</option>
+      <option value="service">Service</option>
+      <option value="preisLeistung">Preis-Leistung</option>
     </select>
   </div>
   <p class="count" id="anzahl"></p>
@@ -235,6 +239,10 @@ const KATEGORIEN = [
 ];
 
 let alle = [];
+let modus = "datum"; // "datum" = Neueste, "beste" = Bestenliste
+const kriterium = () => document.getElementById("kriterium").value;
+const KRIT_NAME = Object.fromEntries(KATEGORIEN);
+const wert = (r, k = kriterium()) => k === "gesamt" ? gesamt(r) : Number(r.punkte?.[k] ?? 0);
 let ansicht = "liste";
 let kartenObjekt = null, markerLayer = null;
 const farbeHex = n => n >= 8 ? "#3f8a5a" : n >= 6.5 ? "#c99a2e" : "#c2502b";
@@ -251,7 +259,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 function balken(r) {
   return KATEGORIEN.map(([k, label]) => {
     const v = Number(r.punkte?.[k] ?? 0);
-    return `<div class="bar"><span>${label}</span>
+    return `<div class="bar ${k === kriterium() ? "gewaehlt" : ""}"><span>${label}</span>
       <div class="track"><div class="fill" style="width:${v * 10}%;background:${farbe(v)}"></div></div>
       <span>${zahl(v)}</span></div>`;
   }).join("");
@@ -259,12 +267,13 @@ function balken(r) {
 
 function karte(r, i, rang) {
   const foto = r.fotos?.[0];
-  const g = gesamt(r);
+  const g = wert(r);
+  const k = kriterium();
   return `<button class="card" data-i="${i}" aria-label="${esc(r.name)} öffnen">
     <div class="photo ${foto ? "" : "empty"}" ${foto ? `style="background-image:url('${esc(foto)}')"` : ""}>
       ${foto ? "" : "🍽️"}
       ${rang ? `<div class="rang ${rang === 1 ? "gold" : ""}">${rang === 1 ? "🏆 " : ""}#${rang}</div>` : ""}
-      <div class="score"><b style="color:${farbe(g)}">${zahl(g)}</b><small>/10</small></div>
+      <div class="score"><b style="color:${farbe(g)}">${zahl(g)}</b><small>/10</small>${k !== "gesamt" ? `<small class="krit">${esc(KRIT_NAME[k])}</small>` : ""}</div>
     </div>
     <div class="body">
       <h2>${esc(r.name)}</h2>
@@ -424,14 +433,12 @@ function gefiltert() {
   const q = document.getElementById("suche").value.trim().toLowerCase();
   const k = document.getElementById("kueche").value;
   const o = document.getElementById("ort").value;
-  const s = document.getElementById("sortierung").value;
   let liste = alle.map((r, i) => ({ r, i })).filter(({ r }) =>
     (!k || r.kueche === k) && (!o || r.ort === o) &&
     (!q || [r.name, r.ort, r.kueche, r.rezension, r.highlight, ...(r.gegessen || [])].join(" ").toLowerCase().includes(q))
   );
   liste.sort((a, b) =>
-    s === "gesamt" ? gesamt(b.r) - gesamt(a.r) :
-    s === "name" ? a.r.name.localeCompare(b.r.name, "de") :
+    modus === "beste" ? (wert(b.r) - wert(a.r)) || (gesamt(b.r) - gesamt(a.r)) :
     String(b.r.datum).localeCompare(String(a.r.datum))
   );
   return liste;
@@ -439,10 +446,10 @@ function gefiltert() {
 
 function zeichne() {
   const liste = gefiltert();
-  const beste = document.getElementById("sortierung").value === "gesamt";
+  const beste = modus === "beste";
   document.getElementById("btn-neueste").classList.toggle("aktiv", !beste);
   document.getElementById("btn-beste").classList.toggle("aktiv", beste);
-  history.replaceState(null, "", beste ? "#bestenliste" : location.pathname + location.search);
+  history.replaceState(null, "", beste ? "#bestenliste" + (kriterium() !== "gesamt" ? "-" + kriterium() : "") : location.pathname + location.search);
   document.getElementById("anzahl").textContent = `${liste.length} ${liste.length === 1 ? "Rezension" : "Rezensionen"}`;
   document.getElementById("liste").innerHTML = liste.length
     ? liste.map(({ r, i }, n) => karte(r, i, beste ? n + 1 : 0)).join("")
@@ -484,7 +491,7 @@ async function zeichneKarte(liste) {
   for (const { r, i } of liste) {
     const c = await koordinaten(r);
     if (!c) { fehlend.push(r.name); continue; }
-    const g = gesamt(r);
+    const g = wert(r);
     const icon = L.divIcon({
       className: "",
       html: `<div class="pin" style="background:${farbeHex(g)}">${zahl(g)}</div>`,
@@ -494,7 +501,7 @@ async function zeichneKarte(liste) {
     pop.className = "pop";
     pop.innerHTML = `${r.fotos?.[0] ? `<img src="${esc(r.fotos[0])}" alt="">` : ""}
       <b>${esc(r.name)}</b><br>
-      <span class="note" style="color:${farbeHex(g)}">${zahl(g)} / 10</span> · ${esc(r.kueche || "")}<br>
+      <span class="note" style="color:${farbeHex(g)}">${zahl(g)} / 10${kriterium() !== "gesamt" ? " " + esc(KRIT_NAME[kriterium()]) : ""}</span> · ${esc(r.kueche || "")}<br>
       <small>${esc(r.ort)} · ${esc(datum(r.datum))}</small>
       <button type="button">Rezension lesen</button>`;
     pop.querySelector("button").onclick = () => zeigeDetail(alle[i]);
@@ -526,10 +533,16 @@ function fuelleAuswahl(id, werte) {
     .forEach(v => sel.insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`));
 }
 
-if (location.hash === "#bestenliste") document.getElementById("sortierung").value = "gesamt";
-const setzeSortierung = wert => { document.getElementById("sortierung").value = wert; zeichne(); };
-document.getElementById("btn-neueste").onclick = () => setzeSortierung("datum");
-document.getElementById("btn-beste").onclick = () => setzeSortierung("gesamt");
+{
+  const m = location.hash.match(/^#bestenliste(?:-(\w+))?$/);
+  if (m) {
+    modus = "beste";
+    if (m[1] && KRIT_NAME[m[1]]) document.getElementById("kriterium").value = m[1];
+  }
+}
+document.getElementById("btn-neueste").onclick = () => { modus = "datum"; zeichne(); };
+document.getElementById("btn-beste").onclick = () => { modus = "beste"; zeichne(); };
+document.getElementById("kriterium").addEventListener("input", () => { modus = "beste"; zeichne(); });
 
 fetch("rezensionen.json", { cache: "no-store" })
   .then(r => r.json())
@@ -544,7 +557,7 @@ fetch("rezensionen.json", { cache: "no-store" })
     document.getElementById("liste").innerHTML = `<p class="empty-state">Die Rezensionen konnten nicht geladen werden.</p>`;
   });
 
-["suche", "kueche", "ort", "sortierung"].forEach(id =>
+["suche", "kueche", "ort"].forEach(id =>
   document.getElementById(id).addEventListener("input", zeichne));
 document.getElementById("liste").addEventListener("click", e => {
   const c = e.target.closest(".card");
