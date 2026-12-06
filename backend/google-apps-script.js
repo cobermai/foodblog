@@ -47,7 +47,7 @@ function alles() {
     .forEach(([zeit, id, name, text]) => {
       if (!id || !text) return;
       (kommentare[id] = kommentare[id] || []).push({
-        zeit: zeit instanceof Date ? zeit.toISOString() : String(zeit),
+        zeit: zeit && typeof zeit.toISOString === "function" ? zeit.toISOString() : String(zeit),
         name: String(name || "Anonym"),
         text: String(text)
       });
