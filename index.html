@@ -164,6 +164,24 @@
   .rang { position: absolute; top: 10px; left: 10px; background: var(--accent); color: #fff; font-weight: 700; font-size: .95rem; border-radius: 999px; padding: 4px 11px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
   .rang.gold { background: #c99a2e; }
   .karte-hinweis { color: var(--muted); font-size: .85rem; margin-top: 8px; }
+
+  /* Likes & Kommentare */
+  .reaktionen { display: flex; gap: 14px; color: var(--muted); font-size: .85rem; margin-top: auto; padding-top: 4px; }
+  .like-btn { font: inherit; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 16px; cursor: pointer; font-weight: 600; }
+  .like-btn.aktiv { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .like-btn:disabled { opacity: .6; cursor: default; }
+  .kommentar { border-top: 1px solid var(--line); padding: 10px 0; }
+  .kommentar:first-child { border-top: none; padding-top: 0; }
+  .k-kopf { font-size: .82rem; color: var(--muted); }
+  .k-kopf b { color: var(--ink); }
+  .d-body .kommentar p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .k-form { display: grid; gap: 8px; margin-top: 12px; position: relative; }
+  .k-form input, .k-form textarea { font: inherit; font-size: .95rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); }
+  .k-form textarea { min-height: 90px; resize: vertical; }
+  .k-form button { justify-self: start; font: inherit; font-weight: 600; background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+  .k-form button:disabled { opacity: .6; cursor: default; }
+  .k-form .falle { position: absolute; left: -9999px; width: 1px; height: 1px; }
+  .k-hinweis { font-size: .85rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -205,6 +223,10 @@
 
 <script src="lib/leaflet/leaflet.js"></script>
 <script>
+// Adresse der Google-Apps-Script-Web-App für Likes & Kommentare (Anleitung im README).
+// Leer lassen = Likes & Kommentare werden ausgeblendet.
+const INTERAKTION_URL = "";
+
 const KATEGORIEN = [
   ["ambiente", "Ambiente"],
   ["geschmack", "Geschmack"],
@@ -253,6 +275,7 @@ function karte(r, i, rang) {
       </div>
       <div class="bars">${balken(r)}</div>
       ${r.highlight ? `<p class="highlight">${esc(r.highlight)}</p>` : ""}
+      ${INTERAKTION_URL ? `<div class="reaktionen"><span>❤️ ${reaktionen.likes?.[rid(r)] || 0}</span><span>💬 ${(reaktionen.kommentare?.[rid(r)] || []).length}</span></div>` : ""}
     </div>
   </button>`;
 }
@@ -282,10 +305,118 @@ function zeigeDetail(r) {
       ${r.gegessen?.length ? `<h3>Gegessen</h3><ul>${r.gegessen.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       ${r.bezahlt ? `<h3>Bezahlt</h3><p>${esc(r.bezahlt)}</p>` : ""}
       ${r.adresse ? `<h3>Adresse</h3><p><a href="${maps}" target="_blank" rel="noopener">${esc(r.adresse)}</a></p>` : ""}
+      <div id="d-reaktionen"></div>
     </div>`;
   d.querySelector(".close").onclick = () => d.close();
+  offen = r;
+  zeichneReaktionen(r);
   d.showModal();
   d.scrollTop = 0;
+  // frische Zahlen holen, ohne einen angefangenen Kommentar zu löschen
+  ladeReaktionen().then(() => {
+    const t = d.querySelector(".k-form textarea");
+    if (offen === r && t && !t.value && document.activeElement !== t) zeichneReaktionen(r);
+  });
+}
+
+// ---------- Likes & Kommentare ----------
+let offen = null;
+let reaktionen = { likes: {}, kommentare: {} };
+const rid = r => r.id || String(r.name || "").toLowerCase()
+  .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+  .normalize("NFD").replace(/[̀-ͯ]/g, "")
+  .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const speicher = {
+  hol: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  setz: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+};
+const datumZeit = z => {
+  const d = new Date(z);
+  return isNaN(d) ? "" : d.toLocaleString("de-AT", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+};
+
+async function ladeReaktionen() {
+  if (!INTERAKTION_URL) return;
+  try {
+    const res = await fetch(INTERAKTION_URL);
+    const d = await res.json();
+    if (d && d.likes) { reaktionen = d; zeichne(); }
+  } catch (e) {}
+}
+
+async function sende(daten) {
+  const res = await fetch(INTERAKTION_URL, { method: "POST", body: JSON.stringify(daten) });
+  const d = await res.json();
+  if (!d || d.fehler) throw new Error(d?.fehler || "Fehler");
+  reaktionen = d;
+  zeichne();
+}
+
+function likeKnopf(btn, id) {
+  const an = speicher.hol("like:" + id) === "1";
+  btn.classList.toggle("aktiv", an);
+  btn.setAttribute("aria-pressed", an);
+  btn.textContent = `${an ? "❤️" : "🤍"} Gefällt mir · ${reaktionen.likes?.[id] || 0}`;
+}
+
+function zeichneReaktionen(r) {
+  const box = document.getElementById("d-reaktionen");
+  if (!box || !INTERAKTION_URL) return;
+  const id = rid(r);
+  const ks = reaktionen.kommentare?.[id] || [];
+  box.innerHTML = `
+    <h3>Gefällt dir das?</h3>
+    <button type="button" class="like-btn"></button>
+    <h3>Kommentare (${ks.length})</h3>
+    <div class="kommentare">${ks.length
+      ? ks.map(k => `<div class="kommentar"><div class="k-kopf"><b>${esc(k.name || "Anonym")}</b> · ${esc(datumZeit(k.zeit))}</div><p>${esc(k.text)}</p></div>`).join("")
+      : `<p class="k-hinweis">Noch keine Kommentare – schreib den ersten!</p>`}</div>
+    <form class="k-form">
+      <input name="name" maxlength="40" placeholder="Dein Name (optional)" autocomplete="nickname" aria-label="Name">
+      <textarea name="text" maxlength="1000" required placeholder="Dein Kommentar …" aria-label="Kommentar"></textarea>
+      <input name="website" class="falle" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit">Kommentar senden</button>
+      <span class="k-hinweis" aria-live="polite"></span>
+    </form>`;
+
+  const btn = box.querySelector(".like-btn");
+  likeKnopf(btn, id);
+  btn.onclick = async () => {
+    const warAn = speicher.hol("like:" + id) === "1";
+    const vorher = reaktionen.likes?.[id] || 0;
+    speicher.setz("like:" + id, warAn ? null : "1");
+    reaktionen.likes = { ...reaktionen.likes, [id]: Math.max(0, vorher + (warAn ? -1 : 1)) };
+    likeKnopf(btn, id);
+    btn.disabled = true;
+    try {
+      await sende({ action: "like", id, delta: warAn ? -1 : 1 });
+    } catch (e) {
+      speicher.setz("like:" + id, warAn ? "1" : null);
+      reaktionen.likes = { ...reaktionen.likes, [id]: vorher };
+    }
+    btn.disabled = false;
+    likeKnopf(btn, id);
+  };
+
+  const form = box.querySelector(".k-form");
+  form.name.value = speicher.hol("kommentarName") || "";
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const hinweis = form.querySelector(".k-hinweis");
+    const knopf = form.querySelector("button");
+    const text = form.text.value.trim();
+    if (!text) return;
+    knopf.disabled = true;
+    hinweis.textContent = "Wird gesendet …";
+    speicher.setz("kommentarName", form.name.value.trim() || null);
+    try {
+      await sende({ action: "kommentar", id, name: form.name.value.trim(), text, website: form.website.value });
+      zeichneReaktionen(r);
+    } catch (err) {
+      hinweis.textContent = "Das hat leider nicht geklappt. Bitte später nochmal versuchen.";
+      knopf.disabled = false;
+    }
+  };
 }
 
 function gefiltert() {
@@ -406,6 +537,7 @@ fetch("rezensionen.json", { cache: "no-store" })
     fuelleAuswahl("kueche", alle.map(r => r.kueche));
     fuelleAuswahl("ort", alle.map(r => r.ort));
     zeichne();
+    ladeReaktionen();
   })
   .catch(() => {
     document.getElementById("liste").innerHTML = `<p class="empty-state">Die Rezensionen konnten nicht geladen werden.</p>`;
@@ -420,6 +552,7 @@ document.getElementById("liste").addEventListener("click", e => {
 document.getElementById("detail").addEventListener("click", e => {
   if (e.target.id === "detail") e.target.close();
 });
+document.getElementById("detail").addEventListener("close", () => { offen = null; });
 </script>
 </body>
 </html>
