@@ -1,5 +1,32 @@
 [
   {
+    "name": "De Michele – Verace Pizza Napoletana",
+    "datum": "2026-12-08",
+    "ort": "Vöcklabruck",
+    "adresse": "Stadtplatz 17, 4840 Vöcklabruck",
+    "kueche": "Italienisch, neapolitanische Pizza",
+    "preisklasse": "€€",
+    "punkte": {
+      "ambiente": 7.6,
+      "geschmack": 7.8,
+      "service": 6.8,
+      "preisLeistung": 8.1
+    },
+    "gegessen": [
+      "Pizza mit Pastrami, Rucola und Burrata",
+      "Spaghetti Carbonara",
+      "Tiramisu (zum Teilen)"
+    ],
+    "bezahlt": "58 € für 2 Personen (inkl. je ein Getränk und ein Tiramisu)",
+    "highlight": "Die Pastrami-Pizza mit Burrata obendrauf – saftig, super schön angerichtet und klar das Beste des Abends",
+    "rezension": "Das De Michele liegt direkt am Stadtplatz in Vöcklabruck und ist bekannt für echte neapolitanische Pizza – Chef Carmine De Michele ist Vize-Pizzaweltmeister. Drinnen hängen getrocknete Blumen von der Decke, dazu eine Holzbar, eine Siebträgermaschine und gerade jede Menge Weihnachtsdeko. Gemütlich und stimmig, fürs Ambiente gibt es 7,6 Punkte.\n\nMelanie hatte eine Pizza mit Pastrami, Rucola, Sauce und einer ganzen Burrata in der Mitte – das war definitiv das Highlight. Das Pastrami war sehr saftig und die Pizza hat auch optisch richtig was hergemacht. Ich hatte Spaghetti Carbonara. Den Vergleich mit dem Ernesto in Ried haben wir natürlich gezogen: Dort waren die Carbonara außergewöhnlicher, weil die Nudeln bissfester waren, dafür hatte der Speck einen Nebengeschmack. Im De Michele war der Speck besser, die Nudeln aber eher ganz normal. Bei der Pizza hat das De Michele dafür klar die Nase vorn.\n\nZum Abschluss haben wir uns noch ein Tiramisu geteilt: sehr kaffeelastig, sehr saftig und richtig gut. Geschmacklich insgesamt 7,8 Punkte.\n\nBeim Service hat es leider an Kleinigkeiten gehapert: Das Personal war nicht besonders freundlich, ein Löffel hat gefehlt, die Teller waren kalt und Öl für die Pizza wurde keines angeboten. Dazu hat das Personal direkt neben uns gegessen. Deshalb nur 6,8 Punkte.\n\nPreislich ist das De Michele voll in Ordnung: Eine Pizza Margherita kostet nur 10 €, ein Kaffee 2 €. Zu zweit haben wir mit je einem Getränk und dem Tiramisu 58 € bezahlt – 8,1 Punkte für Preis-Leistung.\n\nUnterm Strich: richtig gute Pizza in schönem Ambiente am Stadtplatz, beim Service ist aber noch Luft nach oben.",
+    "fotos": [
+      "fotos/de-michele-voecklabruck-1.jpg",
+      "fotos/de-michele-voecklabruck-2.jpg",
+      "fotos/de-michele-voecklabruck-3.jpg"
+    ]
+  },
+  {
     "name": "SHIRO",
     "datum": "2026-12-05",
     "ort": "Salzburg",
